@@ -1,20 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
   <link rel="manifest" href="/manifest.json">
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
-  }
-</script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+    }
+  </script>
+</head>
 <head>
-  <!-- Viewport & mobile-first configuration -->
+  <!-- Viewport and mobile-first configuration -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="All In One Smart, your personal and work productivity hub with Smart Assistant, Khata & Budget Tracker, CV & Invoice Maker, and Daily Habits." />
+  <meta name="description" content="All In One Smart, your personal and work productivity hub with Smart Assistant, Khata and Budget Tracker, CV and Invoice Maker, and Daily Habits." />
   <title>All In One Smart</title>
 
-  <!-- Google Fonts: Inter & Plus Jakarta Sans for clean, modern typography -->
+  <!-- External PWA Manifest & Service Worker registration -->
+  <link rel="manifest" href="/manifest.json" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+
+  <!-- Google Fonts: Inter and Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -50,7 +61,7 @@
       --accent-border: #f8fafc;
     }
 
-    /* Accent Themes */
+    /* Accent color presets */
     html[data-accent="emerald"] {
       --accent-bg: #059669;
       --accent-text: #ffffff;
@@ -105,7 +116,7 @@
       background: rgba(148, 163, 184, 0.55);
     }
 
-    /* Slow-motion Welcome Splash & Micro-animations */
+    /* Slow-motion welcome splash and micro-animations */
     @keyframes slowFadeScale {
       0% {
         opacity: 0;
@@ -133,6 +144,11 @@
       100% { width: 100%; }
     }
 
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
     .animate-welcome-card {
       animation: slowFadeScale 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -145,12 +161,16 @@
       animation: progressSweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    .dot-pulse-1 { animation: pulseDot 1.3s infinite ease-in-out; }
+    .dot-pulse-2 { animation: pulseDot 1.3s 0.2s infinite ease-in-out; }
+    .dot-pulse-3 { animation: pulseDot 1.3s 0.4s infinite ease-in-out; }
+
     html.no-animations * {
       animation: none !important;
       transition: none !important;
     }
 
-    /* Clean print rules so CV / Invoice prints cleanly without sidebar or buttons */
+    /* Print rules for CV and Invoice */
     @media print {
       body {
         background: #ffffff !important;
@@ -203,7 +223,7 @@
     </div>
   </div>
 
-  <!-- Toast / Non-blocking status notification banner -->
+  <!-- Toast status notification container -->
   <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <!-- Mobile Sidebar Backdrop -->
@@ -228,7 +248,7 @@
           </div>
           <div class="truncate">
             <h1 class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white truncate">All In One Smart</h1>
-            <p id="sidebar-user-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Personal & Work Hub</p>
+            <p id="sidebar-user-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Personal and Work Hub</p>
           </div>
         </div>
 
@@ -257,21 +277,21 @@
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
           </svg>
-          <span class="truncate">Smart Khata & Budget</span>
+          <span class="truncate">Smart Khata and Budget</span>
         </button>
 
         <button data-nav="docs" onclick="switchTab('docs')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
           </svg>
-          <span class="truncate">CV & Invoice Maker</span>
+          <span class="truncate">CV and Invoice Maker</span>
         </button>
 
         <button data-nav="habits" onclick="switchTab('habits')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
           </svg>
-          <span class="truncate">Daily Habits & Focus</span>
+          <span class="truncate">Daily Habits and Focus</span>
         </button>
 
         <div class="pt-4 px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -283,11 +303,11 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
           </svg>
-          <span class="truncate">Settings & Memory</span>
+          <span class="truncate">Settings and Memory</span>
         </button>
       </nav>
 
-      <!-- Sidebar Footer: Install PWA & Pro Plans Trigger -->
+      <!-- Sidebar Footer: Install PWA and Pro Plans Trigger -->
       <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
         <button id="install-pwa-btn" onclick="triggerInstallPrompt()" class="hidden w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -333,7 +353,7 @@
           </div>
         </div>
 
-        <!-- Right Controls: Quick Settings + Theme Toggle -->
+        <!-- Right Controls: Quick Customize + Theme Toggle -->
         <div class="flex items-center gap-2 sm:gap-2.5">
           <button onclick="switchTab('settings')" aria-label="Open settings" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -364,7 +384,7 @@
           <!-- Chat Header Strip -->
           <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Ask questions, organize study notes, draft messages, or plan your day.
+              Ask anything about work, business, money, writing, daily routines, tech, or study.
             </p>
             <button onclick="clearChatHistory()" class="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
               Clear Conversation
@@ -376,19 +396,19 @@
             <!-- Populated dynamically via JS -->
           </div>
 
-          <!-- Quick Prompt Chips -->
+          <!-- Broad Quick Prompt Chips -->
           <div class="no-print flex items-center gap-2 overflow-x-auto pb-2.5 pt-1">
-            <button onclick="useQuickPrompt('Create a balanced 3 hour daily study and focus schedule.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-              Daily Study Plan
+            <button onclick="useQuickPrompt('How can I grow a small freelance or service business steadily?')" class="shrink-0 text-xs px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              Business Growth
             </button>
             <button onclick="useQuickPrompt('Draft a polite and clear payment reminder message for a client.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
               Payment Reminder
             </button>
             <button onclick="useQuickPrompt('Share practical tips for managing a monthly household budget.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-              Monthly Budget Tips
+              Monthly Budget
             </button>
-            <button onclick="useQuickPrompt('Summarize how to prepare effectively for a job interview.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-              Interview Prep
+            <button onclick="useQuickPrompt('How do I stay energetic, focused, and consistent with my daily routine?')" class="shrink-0 text-xs px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              Daily Focus and Energy
             </button>
           </div>
 
@@ -398,7 +418,7 @@
               <textarea
                 id="chat-input"
                 rows="1"
-                placeholder="Write a message to Smart Assistant..."
+                placeholder="Ask any question or tell me what you need help with..."
                 onkeydown="handleChatKeydown(event)"
                 oninput="autoResizeTextarea(this)"
                 class="flex-1 resize-none bg-transparent px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none max-h-36"
@@ -416,7 +436,7 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- 2. SMART KHATA & BUDGET                                   -->
+        <!-- 2. SMART KHATA AND BUDGET                                 -->
         <!-- ========================================================= -->
         <section id="tab-khata" class="tab-panel animate-panel hidden space-y-6">
           
@@ -464,11 +484,11 @@
               <div>
                 <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Category</label>
                 <select id="khata-category" class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">
-                  <option value="Food & Groceries">Food & Groceries</option>
-                  <option value="Bills & Utilities">Bills & Utilities</option>
+                  <option value="Food and Groceries">Food and Groceries</option>
+                  <option value="Bills and Utilities">Bills and Utilities</option>
                   <option value="Transport">Transport</option>
                   <option value="Education">Education</option>
-                  <option value="Salary / Business">Salary / Business</option>
+                  <option value="Salary or Business">Salary or Business</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
@@ -479,7 +499,7 @@
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Title / Note</label>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Title or Note</label>
                 <input id="khata-note" type="text" placeholder="Short description" class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none" />
               </div>
             </div>
@@ -491,18 +511,18 @@
             </div>
           </form>
 
-          <!-- Filter & Entries List -->
+          <!-- Filter and Entries List -->
           <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Transactions</h3>
               <div class="flex items-center gap-2">
                 <select id="khata-filter-category" onchange="renderKhata()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none">
                   <option value="all">All Categories</option>
-                  <option value="Food & Groceries">Food & Groceries</option>
-                  <option value="Bills & Utilities">Bills & Utilities</option>
+                  <option value="Food and Groceries">Food and Groceries</option>
+                  <option value="Bills and Utilities">Bills and Utilities</option>
                   <option value="Transport">Transport</option>
                   <option value="Education">Education</option>
-                  <option value="Salary / Business">Salary / Business</option>
+                  <option value="Salary or Business">Salary or Business</option>
                   <option value="Other">Other</option>
                 </select>
                 <button onclick="clearAllKhata()" class="px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
@@ -518,11 +538,11 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- 3. INSTANT PRO DOC & CV / INVOICE MAKER                   -->
+        <!-- 3. INSTANT PRO DOC AND CV / INVOICE MAKER                 -->
         <!-- ========================================================= -->
         <section id="tab-docs" class="tab-panel animate-panel hidden space-y-6">
           
-          <!-- Mode Switcher & Action Buttons -->
+          <!-- Mode Switcher and Action Buttons -->
           <div class="no-print flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70">
             <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800">
               <button id="doc-mode-cv" onclick="setDocMode('cv')" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors">
@@ -550,7 +570,7 @@
             </div>
           </div>
 
-          <!-- Saved Drafts Bar (Edit / Load / Delete) -->
+          <!-- Saved Drafts Bar -->
           <div id="saved-docs-bar" class="no-print p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saved Drafts</h3>
@@ -579,8 +599,8 @@
                   <input id="cv-name" type="text" oninput="renderDocPreview()" value="Bilal Ahmed" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Role / Headline</label>
-                  <input id="cv-role" type="text" oninput="renderDocPreview()" value="Operations & Customer Support Specialist" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none" />
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Role or Headline</label>
+                  <input id="cv-role" type="text" oninput="renderDocPreview()" value="Operations and Customer Support Specialist" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none" />
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -588,7 +608,7 @@
                     <input id="cv-email" type="email" oninput="renderDocPreview()" value="bilal.ahmed@example.com" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none" />
                   </div>
                   <div>
-                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Phone & City</label>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Phone and City</label>
                     <input id="cv-contact" type="text" oninput="renderDocPreview()" value="+92 300 0000000, Karachi" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none" />
                   </div>
                 </div>
@@ -597,7 +617,7 @@
                   <textarea id="cv-summary" rows="3" oninput="renderDocPreview()" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">Reliable and detail-oriented team member experienced in daily workflow coordination, clear communication, and accurate record keeping.</textarea>
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Experience & Education</label>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Experience and Education</label>
                   <textarea id="cv-experience" rows="4" oninput="renderDocPreview()" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">Coordinator, Horizon Services (2023 to Present)
 Managed daily schedules, client follow-ups, and reporting.
 Bachelor of Commerce, University Graduate</textarea>
@@ -613,7 +633,7 @@ Bachelor of Commerce, University Graduate</textarea>
                 <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Invoice Details</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">From (Your Name/Business)</label>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">From (Your Name or Business)</label>
                     <input id="inv-from" type="text" oninput="renderDocPreview()" value="Smart Studio" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none" />
                   </div>
                   <div>
@@ -633,11 +653,11 @@ Bachelor of Commerce, University Graduate</textarea>
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Line Items (Item | Qty | Rate)</label>
-                  <textarea id="inv-items" rows="4" oninput="renderDocPreview()" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">Website Setup & Audit | 1 | 15000
+                  <textarea id="inv-items" rows="4" oninput="renderDocPreview()" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">Website Setup and Audit | 1 | 15000
 Monthly Content Support | 1 | 8000</textarea>
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Notes / Payment Terms</label>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Notes or Payment Terms</label>
                   <textarea id="inv-notes" rows="2" oninput="renderDocPreview()" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">Thank you for your business. Please settle within 7 days.</textarea>
                 </div>
               </div>
@@ -655,7 +675,7 @@ Monthly Content Support | 1 | 8000</textarea>
         </section>
 
         <!-- ========================================================= -->
-        <!-- 4. DAILY HABIT & FOCUS TRACKER                            -->
+        <!-- 4. DAILY HABIT AND FOCUS TRACKER                          -->
         <!-- ========================================================= -->
         <section id="tab-habits" class="tab-panel animate-panel hidden space-y-6">
           
@@ -680,7 +700,7 @@ Monthly Content Support | 1 | 8000</textarea>
               <option value="Daily">Daily</option>
               <option value="High Focus">High Focus</option>
               <option value="Health">Health</option>
-              <option value="Study / Work">Study / Work</option>
+              <option value="Study or Work">Study or Work</option>
             </select>
             <div class="flex gap-2 shrink-0">
               <button id="habit-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium accent-btn hover:opacity-90 transition-all">
@@ -707,14 +727,14 @@ Monthly Content Support | 1 | 8000</textarea>
         </section>
 
         <!-- ========================================================= -->
-        <!-- 5. COMPREHENSIVE SETTINGS & MEMORY CONTROL CENTER         -->
+        <!-- 5. COMPREHENSIVE SETTINGS AND MEMORY CONTROL CENTER       -->
         <!-- ========================================================= -->
         <section id="tab-settings" class="tab-panel animate-panel hidden space-y-6">
           
-          <!-- A. Profile & Regional Preferences -->
+          <!-- Profile and Regional Preferences -->
           <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
             <div>
-              <h3 class="text-base font-semibold text-slate-900 dark:text-white">Profile & Preferences</h3>
+              <h3 class="text-base font-semibold text-slate-900 dark:text-white">Profile and Preferences</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Personalize your greeting name and preferred currency symbol across Smart Khata.</p>
             </div>
 
@@ -738,15 +758,14 @@ Monthly Content Support | 1 | 8000</textarea>
             </div>
           </div>
 
-          <!-- B. Appearance, Typography & Animations -->
+          <!-- Appearance, Typography and Animations -->
           <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
             <div>
-              <h3 class="text-base font-semibold text-slate-900 dark:text-white">Appearance & Typography</h3>
+              <h3 class="text-base font-semibold text-slate-900 dark:text-white">Appearance and Typography</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Customize theme mode, accent palette, font family, text size, and motion effects.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <!-- Theme Mode -->
               <div>
                 <label for="setting-theme-mode" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Theme Mode</label>
                 <select id="setting-theme-mode" onchange="handleThemeSelect(this.value)" class="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">
@@ -756,7 +775,6 @@ Monthly Content Support | 1 | 8000</textarea>
                 </select>
               </div>
 
-              <!-- Font Family -->
               <div>
                 <label for="setting-font-family" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Font Style</label>
                 <select id="setting-font-family" onchange="updateUserPreferences()" class="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">
@@ -767,7 +785,6 @@ Monthly Content Support | 1 | 8000</textarea>
                 </select>
               </div>
 
-              <!-- Font Size -->
               <div>
                 <label for="setting-font-size" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Text Scale</label>
                 <select id="setting-font-size" onchange="updateUserPreferences()" class="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none">
@@ -805,7 +822,7 @@ Monthly Content Support | 1 | 8000</textarea>
               </div>
             </div>
 
-            <!-- Motion & Welcome Intro Toggles -->
+            <!-- Motion and Welcome Intro Toggles -->
             <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer">
                 <div>
@@ -825,11 +842,11 @@ Monthly Content Support | 1 | 8000</textarea>
             </div>
           </div>
 
-          <!-- C. Data & Memory Management -->
+          <!-- Data and Memory Management -->
           <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
             <div>
-              <h3 class="text-base font-semibold text-slate-900 dark:text-white">Data & Memory Management</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Export a backup of all your chats, Khata records, saved drafts, and habits, or manage stored memory.</p>
+              <h3 class="text-base font-semibold text-slate-900 dark:text-white">Data and Memory Management</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Export a backup of your chats, Khata records, saved drafts, and habits, or manage stored memory.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -853,7 +870,6 @@ Monthly Content Support | 1 | 8000</textarea>
               </div>
             </div>
 
-            <!-- Inline confirmation bar (replaces browser confirm()) -->
             <div id="memory-confirm-box" class="hidden p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 flex flex-wrap items-center justify-between gap-3">
               <p id="memory-confirm-text" class="text-xs font-medium text-rose-800 dark:text-rose-200">Are you sure you want to proceed?</p>
               <div class="flex items-center gap-2">
@@ -867,7 +883,7 @@ Monthly Content Support | 1 | 8000</textarea>
             </div>
           </div>
 
-          <!-- D. Pro Membership Plans Banner -->
+          <!-- Pro Membership Plans Banner -->
           <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
               <div class="w-10 h-10 rounded-xl accent-btn flex items-center justify-center shrink-0">
@@ -891,12 +907,11 @@ Monthly Content Support | 1 | 8000</textarea>
   </div>
 
   <!-- ========================================================= -->
-  <!-- UPGRADED PRO PLANS MODAL (VISUALLY RICH & ENGAGING)       -->
+  <!-- PRO PLANS MODAL                                           -->
   <!-- ========================================================= -->
   <div id="pro-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
     <div class="animate-panel w-full max-w-4xl rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden my-auto">
       
-      <!-- Modal Header -->
       <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/70">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl accent-btn flex items-center justify-center">
@@ -916,7 +931,6 @@ Monthly Content Support | 1 | 8000</textarea>
         </button>
       </div>
 
-      <!-- Plans Grid -->
       <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
         
         <!-- Weekly Tier -->
@@ -931,20 +945,20 @@ Monthly Content Support | 1 | 8000</textarea>
               </span>
             </div>
             <h4 class="mt-4 text-xl font-bold text-slate-900 dark:text-white">7-Day Sprint Pass</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Flexible short-term boost for urgent job applications, exams, and client proposals.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Flexible short-term boost for urgent projects, job applications, and client proposals.</p>
             
             <ul class="mt-5 space-y-3 text-xs text-slate-700 dark:text-slate-300">
               <li class="flex items-start gap-2.5">
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span>Unlimited Smart Assistant study & writing prompts</span>
+                <span>Extended Smart Assistant prompts and drafts</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span>Watermark-free PDF Resume & Invoice exports</span>
+                <span>Clean PDF Resume and Invoice exports</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -963,7 +977,7 @@ Monthly Content Support | 1 | 8000</textarea>
           </button>
         </div>
 
-        <!-- Monthly Tier (Highlighted Most Popular) -->
+        <!-- Monthly Tier -->
         <div class="p-6 rounded-2xl border-2 accent-ring bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between space-y-6 shadow-md relative">
           <div>
             <div class="flex items-center justify-between gap-2">
@@ -983,25 +997,25 @@ Monthly Content Support | 1 | 8000</textarea>
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span><strong>Everything in Weekly</strong> plus priority fast responses</span>
+                <span><strong>Everything in Weekly</strong> plus faster detailed responses</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span>Multi-client Invoice & CV profile library</span>
+                <span>Multi-client Invoice and CV profile library</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span>Monthly Khata financial statements & cloud sync</span>
+                <span>Monthly Khata summaries and organized backups</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span>Smart habit streak insights & reminders</span>
+                <span>Habit streak insights and daily focus tools</span>
               </li>
             </ul>
           </div>
@@ -1026,7 +1040,7 @@ Monthly Content Support | 1 | 8000</textarea>
               </span>
             </div>
             <h4 class="mt-4 text-xl font-bold text-slate-900 dark:text-white">Yearly All-Access</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Full 12 months of uninterrupted productivity with maximum annual savings.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Full 12 months of uninterrupted productivity with maximum annual value.</p>
             
             <ul class="mt-5 space-y-3 text-xs text-slate-700 dark:text-slate-300">
               <li class="flex items-start gap-2.5">
@@ -1039,13 +1053,13 @@ Monthly Content Support | 1 | 8000</textarea>
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span>Early access to every upcoming smart module</span>
+                <span>Early access to upcoming smart features</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span>Full year financial archive & priority support</span>
+                <span>Full year archive and priority support</span>
               </li>
             </ul>
           </div>
@@ -1063,28 +1077,25 @@ Monthly Content Support | 1 | 8000</textarea>
   </div>
 
   <!-- ========================================================= -->
-  <!-- APPLICATION LOGIC & INLINE PWA SETUP                      -->
+  <!-- APPLICATION LOGIC                                         -->
   <!-- ========================================================= -->
   <script>
-    /* -------------------------------------------------------
-       Storage Keys & Initial State
-    ------------------------------------------------------- */
     const STORAGE_KEYS = {
-      PREFS: 'aios_user_prefs_v2',
-      ACTIVE_TAB: 'aios_active_tab_v2',
-      CHAT: 'aios_chat_history_v2',
-      KHATA: 'aios_khata_entries_v2',
-      HABITS: 'aios_habits_v2',
-      DOC_MODE: 'aios_doc_mode_v2',
-      SAVED_DOCS: 'aios_saved_docs_v2',
+      PREFS: 'aios_user_prefs_v3',
+      ACTIVE_TAB: 'aios_active_tab_v3',
+      CHAT: 'aios_chat_history_v3',
+      KHATA: 'aios_khata_entries_v3',
+      HABITS: 'aios_habits_v3',
+      DOC_MODE: 'aios_doc_mode_v3',
+      SAVED_DOCS: 'aios_saved_docs_v3',
     };
 
     const PAGE_TITLES = {
       ai: 'Smart Assistant',
-      khata: 'Smart Khata & Budget',
-      docs: 'CV & Invoice Maker',
-      habits: 'Daily Habits & Focus',
-      settings: 'Settings & Memory',
+      khata: 'Smart Khata and Budget',
+      docs: 'CV and Invoice Maker',
+      habits: 'Daily Habits and Focus',
+      settings: 'Settings and Memory',
     };
 
     const DEFAULT_PREFS = {
@@ -1113,11 +1124,10 @@ Monthly Content Support | 1 | 8000</textarea>
       pendingMemoryAction: null,
       deferredInstallPrompt: null,
       isGenerating: false,
+      thinkingStageText: '',
+      streamingText: '',
     };
 
-    /* -------------------------------------------------------
-       Toast Notification Helper (Never uses alert())
-    ------------------------------------------------------- */
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -1141,7 +1151,7 @@ Monthly Content Support | 1 | 8000</textarea>
     }
 
     /* -------------------------------------------------------
-       User Preferences, Theme, Typography & Welcome Splash
+       Preferences, Theme, Typography and Welcome Splash
     ------------------------------------------------------- */
     function loadPreferences() {
       try {
@@ -1166,7 +1176,6 @@ Monthly Content Support | 1 | 8000</textarea>
       const htmlEl = document.documentElement;
       const { themeMode, accentColor, fontFamily, fontSize, smoothAnimations, displayName } = state.prefs;
 
-      // Theme
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const isDark = themeMode === 'dark' || (themeMode === 'system' && prefersDark);
       htmlEl.classList.toggle('dark', isDark);
@@ -1174,10 +1183,8 @@ Monthly Content Support | 1 | 8000</textarea>
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', isDark ? '#020617' : '#ffffff');
 
-      // Accent
       htmlEl.setAttribute('data-accent', accentColor || 'slate');
 
-      // Font Family
       const fontMap = {
         Inter: "'Inter', system-ui, -apple-system, sans-serif",
         'Plus Jakarta Sans': "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
@@ -1186,25 +1193,21 @@ Monthly Content Support | 1 | 8000</textarea>
       };
       htmlEl.style.setProperty('--app-font', fontMap[fontFamily] || fontMap.Inter);
 
-      // Font Size scale
       const sizeMap = { small: '14.5px', medium: '16px', large: '17.5px' };
       htmlEl.style.fontSize = sizeMap[fontSize] || '16px';
 
-      // Smooth animations
       htmlEl.classList.toggle('no-animations', !smoothAnimations);
 
-      // Display name greeting updates
       const cleanName = (displayName || '').trim();
       const subtitleEl = document.getElementById('sidebar-user-subtitle');
       if (subtitleEl) {
-        subtitleEl.textContent = cleanName ? `Welcome, ${cleanName}` : 'Personal & Work Hub';
+        subtitleEl.textContent = cleanName ? `Welcome, ${cleanName}` : 'Personal and Work Hub';
       }
       const splashGreeting = document.getElementById('splash-greeting');
       if (splashGreeting) {
         splashGreeting.textContent = cleanName ? `Welcome back, ${cleanName}` : 'All In One Smart';
       }
 
-      // Highlight selected accent button
       document.querySelectorAll('.accent-choice').forEach((btn) => {
         const isSelected = btn.getAttribute('data-accent-btn') === accentColor;
         btn.classList.toggle('accent-ring', isSelected);
@@ -1273,8 +1276,7 @@ Monthly Content Support | 1 | 8000</textarea>
 
     function initWelcomeSplash() {
       const splash = document.getElementById('welcome-splash');
-      if (!splash) return;
-      if (!state.prefs.welcomeIntro) return;
+      if (!splash || !state.prefs.welcomeIntro) return;
 
       splash.classList.remove('hidden');
       splash.classList.add('flex');
@@ -1296,7 +1298,7 @@ Monthly Content Support | 1 | 8000</textarea>
     }
 
     /* -------------------------------------------------------
-       Navigation & Sidebar Controls
+       Navigation and Sidebar Controls
     ------------------------------------------------------- */
     function switchTab(tabName) {
       if (!PAGE_TITLES[tabName]) tabName = 'ai';
@@ -1347,9 +1349,6 @@ Monthly Content Support | 1 | 8000</textarea>
       sidebar.classList.toggle('lg:hidden');
     }
 
-    /* -------------------------------------------------------
-       Pro Plans Modal Controls
-    ------------------------------------------------------- */
     function openProModal() {
       const modal = document.getElementById('pro-modal');
       if (!modal) return;
@@ -1365,12 +1364,12 @@ Monthly Content Support | 1 | 8000</textarea>
     }
 
     /* -------------------------------------------------------
-       1. SMART ASSISTANT (Natural Built-in Engine + Edit/Delete)
+       1. SMART ASSISTANT (Multi-Stage Thinking + Typing + Broad Intent)
     ------------------------------------------------------- */
     function getDefaultWelcomeMessage() {
       const name = (state.prefs.displayName || '').trim();
       const greeting = name ? `Hello ${name}, welcome` : 'Welcome';
-      return `${greeting} to All In One Smart. How can I help you today? You can ask me to plan your study schedule, draft a professional message, organize budget tips, or summarize key ideas.`;
+      return `${greeting} to All In One Smart. Ask me anything about business, money, writing, daily routines, tech, or study, and I will give you a clear, helpful answer.`;
     }
 
     function initChat() {
@@ -1465,7 +1464,6 @@ Monthly Content Support | 1 | 8000</textarea>
       msg.text = updatedText;
       state.editingMessageIndex = null;
 
-      // If user edited their prompt and the next message was an assistant reply, regenerate it naturally
       if (msg.role === 'user') {
         const freshReply = generateSmartAssistantReply(updatedText);
         if (state.chatHistory[index + 1] && state.chatHistory[index + 1].role === 'assistant') {
@@ -1511,7 +1509,6 @@ Monthly Content Support | 1 | 8000</textarea>
           bubble.textContent = msg.text;
           row.appendChild(bubble);
 
-          // Edit & Delete action row
           const actions = document.createElement('div');
           actions.className = 'no-print flex items-center gap-2 mt-1 px-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity';
 
@@ -1535,79 +1532,129 @@ Monthly Content Support | 1 | 8000</textarea>
         container.appendChild(row);
       });
 
+      /* Multi-stage thinking/working indicator + smooth streaming bubble */
       if (state.isGenerating) {
-        const typingRow = document.createElement('div');
-        typingRow.className = 'flex justify-start';
-        typingRow.innerHTML = `
-          <div class="px-4 py-3 rounded-2xl rounded-bl-sm text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
-            Writing response...
-          </div>
-        `;
-        container.appendChild(typingRow);
+        const workingRow = document.createElement('div');
+        workingRow.className = 'flex justify-start';
+
+        if (state.streamingText) {
+          const streamBubble = document.createElement('div');
+          streamBubble.className = 'max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-bl-sm text-sm leading-relaxed bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-pre-wrap';
+          streamBubble.textContent = state.streamingText;
+          workingRow.appendChild(streamBubble);
+        } else {
+          workingRow.innerHTML = `
+            <div class="px-4 py-3 rounded-2xl rounded-bl-sm text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center gap-2.5">
+              <span class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-500 dark:bg-slate-400 dot-pulse-1"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-500 dark:bg-slate-400 dot-pulse-2"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-500 dark:bg-slate-400 dot-pulse-3"></span>
+              </span>
+              <span>${escapeHtml(state.thinkingStageText || 'Thinking...')}</span>
+            </div>
+          `;
+        }
+
+        container.appendChild(workingRow);
       }
 
       container.scrollTop = container.scrollHeight;
     }
 
-    /* Built-in Smart Assistant Engine (Zero API Key Required) */
+    /* Broad-intent assistant engine covering business, money, writing, routine/health, tech, study, and general queries */
     function generateSmartAssistantReply(userText) {
-      const lower = userText.toLowerCase();
+      const raw = (userText || '').trim();
+      const lower = raw.toLowerCase();
 
-      if (lower.includes('study') || lower.includes('schedule') || lower.includes('plan')) {
+      // 1. Business, freelancing, clients, sales, marketing
+      if (/\b(business|freelance|client|sales|marketing|customer|service|shop|startup|product|offer|pricing|proposal)\b/.test(lower)) {
         return [
-          'Here is a clean, high-focus daily study and productivity schedule:',
+          'Here is a practical way to approach this for your business or freelance work:',
           '',
-          '1. Block One (45 mins): Focus on your hardest subject or core chapter with phone notifications silenced.',
-          '2. Short Recharge (10 mins): Step away from the screen, stretch, and drink water.',
-          '3. Block Two (45 mins): Solve practice questions or write short summary notes in your own words.',
-          '4. Final Review (30 mins): Review any weak points and list your top 3 priorities for tomorrow.',
+          '1. Clarify the Offer: State clearly who you help, what problem you solve, and what outcome the client gets.',
+          '2. Build Trust Fast: Share clear examples, transparent timelines, and honest communication from day one.',
+          '3. Follow Up Consistently: Most deals and repeat clients come from polite, timely follow-ups.',
+          '',
+          'Tell me a little about what you offer or who your target customer is, and I can tailor this further.',
         ].join('\n');
       }
 
-      if (lower.includes('payment') || lower.includes('reminder') || lower.includes('invoice') || lower.includes('client')) {
+      // 2. Finance, budget, savings, khata, expenses, income
+      if (/\b(budget|saving|save|money|expense|income|khata|profit|loss|loan|debt|invest|finance)\b/.test(lower)) {
         return [
-          'Here is a polite, professional message you can send right away:',
+          'Here is a clear, practical approach to managing money and expenses:',
           '',
-          '"Hello! I hope you are doing well. This is a friendly reminder regarding our recent invoice. Whenever convenient, please share the payment confirmation so I can update my records. Thank you for your continued trust and support!"',
+          '1. Track Every Entry: Log daily income and expenses right away so nothing is forgotten.',
+          '2. Separate Essentials From Extras: Keep fixed needs and savings clear before spending on optional items.',
+          '3. Review Weekly: Spend 10 minutes each week checking where your money went and adjust early.',
         ].join('\n');
       }
 
-      if (lower.includes('budget') || lower.includes('saving') || lower.includes('khata') || lower.includes('expense') || lower.includes('money')) {
+      // 3. Writing, emails, messages, reminders, letters, captions
+      if (/\b(write|draft|email|message|reminder|letter|reply|apology|request|thank|caption|post|script)\b/.test(lower)) {
+        if (lower.includes('payment') || lower.includes('invoice') || lower.includes('due')) {
+          return [
+            'Here is a clear and polite payment reminder you can send:',
+            '',
+            '"Hello! I hope you are doing well. I am writing a quick reminder regarding the pending payment. Whenever convenient, please let me know once it has been sent so I can update my records. Thank you for your time and support."',
+          ].join('\n');
+        }
         return [
-          'Practical steps for steady monthly savings:',
+          'Here is a clean draft you can adapt to your situation:',
           '',
-          '1. Set aside your savings target on the very first day income arrives.',
-          '2. Record every daily expense in Smart Khata under clear categories like Food, Bills, and Transport.',
-          '3. Review your weekly balance every Sunday so small leaks never turn into month-end surprises.',
+          '"Hello! I hope you are having a good day. I wanted to reach out regarding a quick update and see how things look on your end. Please let me know your thoughts whenever you have a moment. Thank you!"',
+          '',
+          'Share who you are writing to and the main point you want to cover if you want a custom version.',
         ].join('\n');
       }
 
-      if (lower.includes('interview') || lower.includes('cv') || lower.includes('resume') || lower.includes('job')) {
+      // 4. Daily routine, habits, health, sleep, wellness, energy, focus
+      if (/\b(routine|habit|health|sleep|energy|tired|focus|habit|morning|wellness|stress|exercise|walk|water)\b/.test(lower)) {
         return [
-          'Key tips to stand out in your next interview:',
+          'Simple habits that build steady energy and focus without burning you out:',
           '',
-          '1. Keep your CV crisp and results-focused using the CV & Invoice Maker tab.',
-          '2. Prepare two clear stories showing how you solved a problem or helped a team.',
-          '3. Ask thoughtful questions at the end about daily responsibilities and team goals.',
+          '1. Start Small: Pick one or two realistic actions you can do even on busy days.',
+          '2. Protect Sleep and Hydration: Consistent rest and regular water intake make focus noticeably easier.',
+          '3. Reduce Distractions: Work on one task at a time for short blocks, then take a real break.',
         ].join('\n');
       }
 
-      if (lower.includes('translate') || lower.includes('urdu') || lower.includes('english')) {
-        return 'Share the exact sentence or paragraph you would like translated or rewritten, and I will format it clearly for you.';
+      // 5. Coding, websites, apps, tech, bugs, hosting, deployment
+      if (/\b(code|coding|html|css|javascript|js|website|web|app|bug|error|deploy|vercel|github|pwa|api|database|tech)\b/.test(lower)) {
+        return [
+          'Here is a straightforward way to solve technical or web issues cleanly:',
+          '',
+          '1. Isolate the Cause: Check one thing at a time, such as file names, links, or console errors.',
+          '2. Keep Changes Small: Make one focused update, save, and test immediately before moving to the next step.',
+          '3. Verify Live Output: Hard-refresh or check in an incognito window to make sure old cache is not hiding your update.',
+        ].join('\n');
       }
 
-      if (lower.includes('hello') || lower.includes('hi') || lower.includes('salam') || lower.includes('assalam')) {
-        return 'Wa Alaikum Assalam and hello! Tell me what you are working on today, whether it is study notes, a client message, budget planning, or daily tasks.';
+      // 6. Study, exams, notes, learning, homework, interview
+      if (/\b(study|exam|test|homework|assignment|notes|learn|course|interview|cv|resume|job)\b/.test(lower)) {
+        return [
+          'Here is an effective way to study or prepare without last-minute panic:',
+          '',
+          '1. Focus on Key Concepts: Start with the main topics and core ideas before memorizing small details.',
+          '2. Practice Active Recall: Close your notes and test yourself by explaining the topic in simple words.',
+          '3. Space Your Sessions: Short, focused sessions over several days work far better than one long marathon.',
+        ].join('\n');
       }
 
+      // 7. Greetings
+      if (/^(hi|hello|hey|salam|assalam|good morning|good afternoon|good evening)\b/.test(lower)) {
+        return 'Hello! Good to connect with you. What is on your mind today? Ask any question and I will walk you through it clearly.';
+      }
+
+      // 8. General questions / anything else
       return [
-        `Here is a structured breakdown for "${userText}":`,
+        `Looking at your question about "${raw}", here is a clear way to break it down:`,
         '',
-        '1. Clarify the Goal: Define the exact outcome you want to achieve first.',
-        '2. Break Into Small Steps: Focus on one actionable task at a time rather than multitasking.',
-        '3. Track Progress: Use Smart Khata for finances, CV & Invoice Maker for documents, and Daily Habits to stay consistent.',
+        '1. Core Point: Start with the most direct answer or practical step that solves the immediate need.',
+        '2. Key Factors: Consider timing, available resources, and what matters most to the outcome.',
+        '3. Next Action: Pick one practical step to take today and build momentum from there.',
         '',
-        'Feel free to share more details if you would like a tailored draft or step-by-step checklist.',
+        'If you share a bit more context about your exact goal, I can give you a more specific answer.',
       ].join('\n');
     }
 
@@ -1625,23 +1672,50 @@ Monthly Content Support | 1 | 8000</textarea>
       state.chatHistory.push({ role: 'user', text });
       input.value = '';
       autoResizeTextarea(input);
+
       state.isGenerating = true;
+      state.streamingText = '';
+      state.thinkingStageText = 'Thinking...';
       if (sendBtn) sendBtn.disabled = true;
       saveChat();
       renderChat();
 
-      await new Promise((r) => setTimeout(r, 320));
-      const replyText = generateSmartAssistantReply(text);
-      state.chatHistory.push({ role: 'assistant', text: replyText });
+      const stages = [
+        { label: 'Thinking...', delay: 550 },
+        { label: 'Analyzing your request...', delay: 650 },
+        { label: 'Drafting response...', delay: 550 },
+      ];
 
+      for (const stage of stages) {
+        state.thinkingStageText = stage.label;
+        renderChat();
+        await new Promise((r) => setTimeout(r, stage.delay));
+      }
+
+      const fullReply = generateSmartAssistantReply(text);
+
+      // Smoothly stream words/chunks into the bubble for a natural feel
+      const tokens = fullReply.split(/(\s+)/);
+      state.streamingText = '';
+      for (let i = 0; i < tokens.length; i++) {
+        state.streamingText += tokens[i];
+        if (i % 3 === 0 || i === tokens.length - 1) {
+          renderChat();
+          await new Promise((r) => setTimeout(r, 18));
+        }
+      }
+
+      state.chatHistory.push({ role: 'assistant', text: fullReply });
       state.isGenerating = false;
+      state.thinkingStageText = '';
+      state.streamingText = '';
       if (sendBtn) sendBtn.disabled = false;
       saveChat();
       renderChat();
     }
 
     /* -------------------------------------------------------
-       2. SMART KHATA & BUDGET (Full Edit & Delete)
+       2. SMART KHATA AND BUDGET
     ------------------------------------------------------- */
     function getTodayIsoDate() {
       const now = new Date();
@@ -1733,7 +1807,7 @@ Monthly Content Support | 1 | 8000</textarea>
       state.editingKhataId = null;
       document.getElementById('khata-type').value = 'expense';
       document.getElementById('khata-amount').value = '';
-      document.getElementById('khata-category').value = 'Food & Groceries';
+      document.getElementById('khata-category').value = 'Food and Groceries';
       document.getElementById('khata-date').value = getTodayIsoDate();
       document.getElementById('khata-note').value = '';
 
@@ -1853,7 +1927,7 @@ Monthly Content Support | 1 | 8000</textarea>
     }
 
     /* -------------------------------------------------------
-       3. INSTANT PRO DOC & CV / INVOICE MAKER (Save / Edit / Delete)
+       3. INSTANT PRO DOC AND CV / INVOICE MAKER
     ------------------------------------------------------- */
     function initDocs() {
       try {
@@ -2103,7 +2177,7 @@ Monthly Content Support | 1 | 8000</textarea>
             </div>
 
             <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Experience & Education</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Experience and Education</h3>
               <p class="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${experience}</p>
             </div>
 
@@ -2200,7 +2274,7 @@ Monthly Content Support | 1 | 8000</textarea>
     }
 
     /* -------------------------------------------------------
-       4. DAILY HABIT & FOCUS TRACKER (Full Edit & Delete)
+       4. DAILY HABIT AND FOCUS TRACKER
     ------------------------------------------------------- */
     function initHabits() {
       try {
@@ -2212,9 +2286,9 @@ Monthly Content Support | 1 | 8000</textarea>
 
       if (!Array.isArray(state.habits) || state.habits.length === 0) {
         state.habits = [
-          { id: 'h1', title: 'Morning hydration & 15 min stretch', priority: 'Health', done: false },
-          { id: 'h2', title: 'Review daily Khata & budget', priority: 'Daily', done: false },
-          { id: 'h3', title: '1 focused work or study session (45 mins)', priority: 'High Focus', done: false },
+          { id: 'h1', title: 'Morning hydration and 15 min stretch', priority: 'Health', done: false },
+          { id: 'h2', title: 'Review daily Khata and budget', priority: 'Daily', done: false },
+          { id: 'h3', title: '1 focused work session (45 mins)', priority: 'High Focus', done: false },
         ];
       }
       renderHabits();
@@ -2377,7 +2451,7 @@ Monthly Content Support | 1 | 8000</textarea>
     }
 
     /* -------------------------------------------------------
-       5. DATA & MEMORY MANAGEMENT (Export / Import / Reset)
+       5. DATA AND MEMORY MANAGEMENT
     ------------------------------------------------------- */
     function executeMemoryAction() {
       const select = document.getElementById('memory-action-select');
@@ -2397,7 +2471,7 @@ Monthly Content Support | 1 | 8000</textarea>
 
       const messages = {
         clear_chat: 'Clear all Smart Assistant messages and reset the conversation?',
-        clear_khata: 'Delete all Smart Khata & Budget transactions permanently?',
+        clear_khata: 'Delete all Smart Khata and Budget transactions permanently?',
         clear_habits: 'Delete all Daily Habits from your checklist?',
         factory_reset: 'Reset all settings, chats, Khata records, drafts, and habits back to defaults?',
       };
@@ -2511,40 +2585,9 @@ Monthly Content Support | 1 | 8000</textarea>
     }
 
     /* -------------------------------------------------------
-       Inline PWA Manifest & Service Worker Registration
+       Install Prompt Listener
     ------------------------------------------------------- */
-    function setupInlinePwa() {
-      try {
-        const manifestData = {
-          name: 'All In One Smart',
-          short_name: 'All In One Smart',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#0f172a',
-          description: 'Personal and work productivity hub with Smart Assistant, Khata & Budget, CV/Invoice Maker, and Habit Tracker.',
-          icons: [
-            {
-              src: 'https://placehold.co/192x192/0f172a/ffffff?text=AI',
-              sizes: '192x192',
-              type: 'image/png',
-            },
-            {
-              src: 'https://placehold.co/512x512/0f172a/ffffff?text=AI',
-              sizes: '512x512',
-              type: 'image/png',
-            },
-          ],
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = manifestUrl;
-        document.head.appendChild(link);
-      } catch (err) {}
-
+    function setupInstallListener() {
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         state.deferredInstallPrompt = e;
@@ -2558,22 +2601,6 @@ Monthly Content Support | 1 | 8000</textarea>
         if (installBtn) installBtn.classList.add('hidden');
         showToast('All In One Smart installed!', 'success');
       });
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        const swCode = `
-          self.addEventListener('install', () => self.skipWaiting());
-          self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (err) {}
-      }
     }
 
     async function triggerInstallPrompt() {
@@ -2596,7 +2623,7 @@ Monthly Content Support | 1 | 8000</textarea>
       initKhata();
       initDocs();
       initHabits();
-      setupInlinePwa();
+      setupInstallListener();
 
       let startTab = 'ai';
       try {

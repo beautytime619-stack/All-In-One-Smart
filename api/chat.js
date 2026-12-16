@@ -10,13 +10,21 @@ export default async function handler(req, res) {
 
   try {
     const { message, history = [] } = req.body || {};
-    if (!message || typeof message !== 'string') {
+    if (!message || typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ error: 'Message is required.' });
     }
 
+    const safeHistory = Array.isArray(history) ? history : [];
+
     const contents = [
-      ...history
-        .filter((item) => item && typeof item.text === 'string' && (item.role === 'user' || item.role === 'assistant'))
+      ...safeHistory
+        .filter(
+          (item) =>
+            item &&
+            typeof item.text === 'string' &&
+            item.text.trim() &&
+            (item.role === 'user' || item.role === 'assistant')
+        )
         .slice(-8)
         .map((item) => ({
           role: item.role === 'assistant' ? 'model' : 'user',
@@ -24,7 +32,7 @@ export default async function handler(req, res) {
         })),
       {
         role: 'user',
-        parts: [{ text: message }]
+        parts: [{ text: message.trim() }]
       }
     ];
 
@@ -35,32 +43,36 @@ export default async function handler(req, res) {
     let lastError = 'Gemini API request failed.';
 
     for (const modelName of models) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: systemInstruction }]
-          },
-          contents
-        })
-      });
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: systemInstruction }]
+            },
+            contents
+          })
+        });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (response.ok) {
-        const reply =
-          data?.candidates?.[0]?.content?.parts
-            ?.map((part) => part.text || '')
-            .join('')
-            .trim() || 'I could not generate a response right now.';
+        if (response.ok) {
+          const reply =
+            data?.candidates?.[0]?.content?.parts
+              ?.map((part) => part.text || '')
+              .join('')
+              .trim() || 'I could not generate a response right now.';
 
-        return res.status(200).json({ reply, model: modelName });
+          return res.status(200).json({ reply, model: modelName });
+        }
+
+        lastError = data?.error?.message || lastError;
+      } catch (modelErr) {
+        lastError = modelErr?.message || lastError;
       }
-
-      lastError = data?.error?.message || lastError;
     }
 
     return res.status(502).json({ error: lastError });

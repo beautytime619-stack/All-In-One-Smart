@@ -1495,7 +1495,9 @@ Monthly Content Support | 1 | 8000</textarea>
       saveChat();
       renderChat();
       showToast('Message updated.', 'success');
-    } {
+    }
+
+    function renderChat() {
       const container = document.getElementById('chat-messages');
       if (!container) return;
 
@@ -1525,9 +1527,9 @@ Monthly Content Support | 1 | 8000</textarea>
 
           bubble.textContent = msg.text;
           row.appendChild(bubble);
-ement('div');
-          actions.className = 'no-print flex
-          const actions = document.createEl items-center gap-2 mt-1 px-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity';
+
+          const actions = document.createElement('div');
+          actions.className = 'no-print flex items-center gap-2 mt-1 px-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity';
 
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
@@ -1563,68 +1565,7 @@ ement('div');
       container.scrollTop = container.scrollHeight;
     }
 
-    function generateSmartAssistantReply(userText) {
-      const lower = userText.toLowerCase();
-
-      if (lower.includes('study') || lower.includes('schedule') || lower.includes('plan')) {
-        return [
-          'Here is a clean, high-focus daily study and productivity schedule:',
-          '',
-          '1. Block One (45 mins): Focus on your hardest subject or core chapter with phone notifications silenced.',
-          '2. Short Recharge (10 mins): Step away from the screen, stretch, and drink water.',
-          '3. Block Two (45 mins): Solve practice questions or write short summary notes in your own words.',
-          '4. Final Review (30 mins): Review any weak points and list your top 3 priorities for tomorrow.',
-        ].join('\n');
-      }
-
-      if (lower.includes('payment') || lower.includes('reminder') || lower.includes('invoice') || lower.includes('client')) {
-        return [
-          'Here is a polite, professional message you can send right away:',
-          '',
-          '"Hello! I hope you are doing well. This is a friendly reminder regarding our recent invoice. Whenever convenient, please share the payment confirmation so I can update my records. Thank you for your continued trust and support!"',
-        ].join('\n');
-      }
-
-      if (lower.includes('budget') || lower.includes('saving') || lower.includes('khata') || lower.includes('expense') || lower.includes('money')) {
-        return [
-          'Practical steps for steady monthly savings:',
-          '',
-          '1. Set aside your savings target on the very first day income arrives.',
-          '2. Record every daily expense in Smart Khata under clear categories like Food, Bills, and Transport.',
-          '3. Review your weekly balance every Sunday so small leaks never turn into month-end surprises.',
-        ].join('\n');
-      }
-
-      if (lower.includes('interview') || lower.includes('cv') || lower.includes('resume') || lower.includes('job')) {
-        return [
-          'Key tips to stand out in your next interview:',
-          '',
-          '1. Keep your CV crisp and results-focused using the CV & Invoice Maker tab.',
-          '2. Prepare two clear stories showing how you solved a problem or helped a team.',
-          '3. Ask thoughtful questions at the end about daily responsibilities and team goals.',
-        ].join('\n');
-      }
-
-      if (lower.includes('translate') || lower.includes('urdu') || lower.includes('english')) {
-        return 'Share the exact sentence or paragraph you would like translated or rewritten, and I will format it clearly for you.';
-      }
-
-      if (lower.includes('hello') || lower.includes('hi') || lower.includes('salam') || lower.includes('assalam')) {
-        return 'Wa Alaikum Assalam and hello! Tell me what you are working on today, whether it is study notes, a client message, budget planning, or daily tasks.';
-      }
-
-      return [
-        `Here is a structured breakdown for "${userText}":`,
-        '',
-        '1. Clarify the Goal: Define the exact outcome you want to achieve first.',
-        '2. Break Into Small Steps: Focus on one actionable task at a time rather than multitasking.',
-        '3. Track Progress: Use Smart Khata for finances, CV & Invoice Maker for documents, and Daily Habits to stay consistent.',
-        '',
-        'Feel free to share more details if you would like a tailored draft or step-by-step checklist.',
-      ].join('\n');
-    }
-
-   async function handleChatSubmit(e) {
+    async function handleChatSubmit(e) {
       e.preventDefault();
       if (state.isGenerating) return;
 
@@ -1675,8 +1616,7 @@ ement('div');
         saveChat();
         renderChat();
       }
-    }
-    /* -------------------------------------------------------
+    }    /* -------------------------------------------------------
        2. SMART KHATA & BUDGET (Full Edit & Delete)
     ------------------------------------------------------- */
     function getTodayIsoDate() {

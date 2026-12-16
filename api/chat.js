@@ -29,36 +29,41 @@ export default async function handler(req, res) {
     ];
 
     const systemInstruction =
-      'You are Smart Assistant inside All In One Smart. Be clear, warm, helpful, and structured. Always reply in the same language or script the user uses (including Roman Urdu, Urdu, English, or other languages). Keep responses practical and easy to read.';
+      'You are Smart Assistant inside All In One Smart. Be clear, warm, helpful, and structured. Always reply in the same language or script the user uses (including Roman Urdu, Urdu, English, Sindhi, Punjabi, Arabic, or any other language). Keep responses practical and easy to read.';
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const models = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash'];
+    let lastError = 'Gemini API request failed.';
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: systemInstruction }]
-        },
-        contents
-      })
-    });
+    for (const modelName of models) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      return res.status(response.status).json({
-        error: data?.error?.message || 'Gemini API request failed.'
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          contents
+        })
       });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        const reply =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((part) => part.text || '')
+            .join('')
+            .trim() || 'I could not generate a response right now.';
+
+        return res.status(200).json({ reply, model: modelName });
+      }
+
+      lastError = data?.error?.message || lastError;
     }
 
-    const reply =
-      data?.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text || '')
-        .join('')
-        .trim() || 'I could not generate a response right now.';
-
-    return res.status(200).json({ reply });
+    return res.status(502).json({ error: lastError });
   } catch (err) {
     return res.status(500).json({ error: err?.message || 'Unexpected server error.' });
   }
